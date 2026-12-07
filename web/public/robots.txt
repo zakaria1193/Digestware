@@ -2,5 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://digestware.pages.dev/gcc/sitemap.xml
-Sitemap: https://digestware.pages.dev/binutils/sitemap.xml
+Sitemap: https://gcc.zakariafadli.com/gcc/sitemap.xml
+Sitemap: https://binutils.zakariafadli.com/binutils/sitemap.xml

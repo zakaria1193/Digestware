@@ -1,20 +1,33 @@
 ---
-// Root path redirects to the default project (`/<project>/`) on the shared
-// origin.
+// Root path redirects to the relevant project (`/<project>/`) based on hostname.
+// - gcc.zakariafadli.com -> /gcc/
+// - binutils.zakariafadli.com -> /binutils/
+// - fallback/dev -> /gcc/
 import { DEFAULT_PROJECT, getProject, absoluteUrl } from '../config/projects';
 const target = `/${DEFAULT_PROJECT}/`;
-const canonicalUrl = absoluteUrl(getProject(DEFAULT_PROJECT)!, target);
+const defaultProject = getProject(DEFAULT_PROJECT)!;
+const canonicalUrl = absoluteUrl(defaultProject, target);
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Redirecting…</title>
+    <meta name="description" content={defaultProject.description} />
     <meta http-equiv="refresh" content={`0; url=${target}`} />
     <link rel="canonical" href={canonicalUrl} />
+    <script is:inline>
+      (function() {
+        var host = window.location.hostname;
+        if (host.startsWith('binutils.')) {
+          window.location.replace('/binutils/');
+        } else {
+          window.location.replace('/gcc/');
+        }
+      })();
+    </script>
   </head>
   <body>
     <p>Redirecting to <a href={target}>{target}</a>&hellip;</p>
-    <script is:inline set:html={`window.location.replace(${JSON.stringify(target)});`}></script>
   </body>
 </html>
