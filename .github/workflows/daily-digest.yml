@@ -291,8 +291,13 @@ jobs:
           npm run build
 
       - name: Commit generated content
+        id: commit
         env:
           LESSON_ONLY: ${{ inputs.lesson_only }}
+          # When set, this job uploads the build itself (next step), so the
+          # commit tells Cloudflare Pages to skip its own build. That build
+          # takes 17-35 min against Pages' 20 min limit and kept timing out.
+          HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -313,6 +318,9 @@ jobs:
           if [ "${LESSON_ONLY}" = "true" ]; then
             MSG="chore(lessons): manual lesson run $(date -u +%Y-%m-%d)"
           fi
+          if [ "${HAS_CF_TOKEN}" = "true" ]; then
+            MSG="${MSG} [CI Skip]"
+          fi
           # Spelled out rather than chained. `A && B || C && D` is
           # left-associative, so the old one-liner ran `git push` even on the
           # "no content change" path — normally a harmless "Everything
@@ -323,7 +331,23 @@ jobs:
           else
             git commit -m "${MSG}"
             git push
+            echo "deploy=${HAS_CF_TOKEN}" >> "$GITHUB_OUTPUT"
           fi
+
+      # Upload the build made above instead of letting Pages rebuild it.
+      # Only for commits made by this job; other pushes to master still go
+      # through Cloudflare's own build.
+      - name: Deploy site to Cloudflare Pages
+        if: steps.commit.outputs.deploy == 'true'
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: b0c1519f0f5c67ab7be966573e02153e
+        run: |
+          npx --yes wrangler@4 pages deploy dist \
+            --project-name digestware --branch master \
+            --commit-hash "$(git rev-parse HEAD)" \
+            --commit-message "$(git log -1 --format=%s)"
 
       # ── Pulse search index ────────────────────────────────────────────────
       # Derived from the Markdown just committed, so it runs last. The .db is
