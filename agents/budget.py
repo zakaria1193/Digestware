@@ -70,6 +70,7 @@ FALLBACK_PRICES: dict[str, tuple[float, float]] = {
     "anthropic/claude-haiku-5.5": (0.0000001, 0.0000005),
     "anthropic/claude-sonnet-5.5": (0.0000020, 0.0000100),
     "anthropic/claude-opus-5.5": (0.0000040, 0.0000200),
+    "anthropic/claude-opus-5.6": (0.0000040, 0.0000200),
 }
 
 

@@ -77,6 +77,8 @@ DEFAULT_LESSON_RESEARCH_MODEL = "anthropic/claude-haiku-5.5"
 # models/lesson.py — which drive the writer's input tokens. Do not silently
 # downgrade the writer; Opus-level prose is the requirement.
 #
+# claude-opus-5.6 replaced claude-opus-5.5 on 2026-12-28: the newer Opus, at
+# $4/$20 per M against $4/$20.
 # claude-opus-5.5 replaced claude-opus-5 on 2026-10-12: the newer Opus, at
 # $4/$20 per M against $5/$25. The writer was over half of all logged spend,
 # so this is the largest single saving and it is not a downgrade.
@@ -87,7 +89,7 @@ DEFAULT_LESSON_RESEARCH_MODEL = "anthropic/claude-haiku-5.5"
 # rename fails in seconds rather than after a paid loop. That preflight is how
 # `anthropic/claude-sonnet-4-5` was caught: it had never existed, so every
 # premium digest re-run had been silently falling back to the cheap summary.
-DEFAULT_LESSON_WRITER_MODEL = "anthropic/claude-opus-5.5"
+DEFAULT_LESSON_WRITER_MODEL = "anthropic/claude-opus-5.6"
 
 # OpenRouter does not bill max_tokens — but it does *reserve* against it, and
 # rejects the request outright with a 402 when the key's remaining balance
@@ -192,6 +194,7 @@ NO_FORCED_TOOL_CHOICE = frozenset(
         "anthropic/claude-haiku-5.5",
         "anthropic/claude-sonnet-5.5",
         "anthropic/claude-opus-5.5",
+        "anthropic/claude-opus-5.6",
     }
 )
 
